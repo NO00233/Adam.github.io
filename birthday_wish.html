@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>顾宝18岁生日快乐</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 自定义Tailwind配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#a855f7', // 梦幻紫
+                        secondary: '#f472b6', // 粉色
+                        accent: '#fef3c7', // 金色
+                        dark: '#111827',
+                        dreamy: '#c4b5fd'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'star-twinkle': 'twinkle 3s infinite',
+                        'rotate-slow': 'rotate 30s linear infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'countdown-bounce': 'countdownBounce 1s ease-in-out',
+                        'typing': 'typing 2s steps(20, end)',
+                        'orbit-pulse': 'orbitPulse 0.5s ease-in-out',
+                        'nebulaFlow': 'nebulaFlow 20s ease-in-out infinite'
+                    },
+                    keyframes: {
+                        twinkle: {
+                            '0%, 100%': { opacity: '0.2' },
+                            '50%': { opacity: '1' }
+                        },
+                        rotate: {
+                            '0%': { transform: 'translate(-50%, -50%) rotate(0deg)' },
+                            '100%': { transform: 'translate(-50%, -50%) rotate(360deg)' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        },
+                        countdownBounce: {
+                            '0%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.2)' },
+                            '100%': { transform: 'scale(1)' }
+                        },
+                        typing: {
+                            'from': { width: '0' },
+                            'to': { width: '100%' }
+                        },
+                        orbitPulse: {
+                            '0%, 100%': { transform: 'translate(-50%, -50%) scale(1)' },
+                            '50%': { transform: 'translate(-50%, -50%) scale(1.05)' }
+                        },
+                        nebulaFlow: {
+                            '0%, 100%': { transform: 'translate(-50%, -50%) scale(1) rotate(0deg)' },
+                            '50%': { transform: 'translate(-50%, -50%) scale(1.05) rotate(5deg)' }
+                        },
+                        starBurst: {
+                            '0%': { transform: 'scale(1)', opacity: '1' },
+                            '50%': { transform: 'scale(1.5)', opacity: '0.8' },
+                            '100%': { transform: 'scale(2.5)', opacity: '0' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto { content-visibility: auto; }
+            .text-shadow { text-shadow: 0 0 10px currentColor; }
+            .text-shadow-glow { text-shadow: 0 0 10px rgba(255,255,255,0.8), 0 0 20px rgba(255,255,255,0.4); }
+            .backdrop-blur-xl { backdrop-filter: blur(24px); }
+            .glow { box-shadow: 0 0 15px currentColor; }
+            .star-big { box-shadow: 0 0 5px rgba(255,255,255,0.8); }
+            .typing-container span { overflow: hidden; white-space: nowrap; }
+        }
+    </style>
+    
+    <style>
+        /* 基础样式 */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0c0c1e;
+            color: white;
+            font-family: 'Inter', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+        
+        /* 星空和星轨样式 */
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+        
+        .star-orbit {
+            position: absolute;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transform-origin: center;
+        }
+        
+        .star-orbit .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        /* 星云效果 */
+        .nebula {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.3) 0%, rgba(244, 114, 182, 0.1) 70%, transparent 100%);
+            filter: blur(60px);
+            animation: nebulaFlow 20s ease-in-out infinite;
+            z-index: 0;
+        }
+        
+        .nebula-secondary {
+            background: radial-gradient(circle, rgba(203, 213, 225, 0.2) 0%, rgba(168, 85, 247, 0.1) 70%, transparent 100%);
+        }
+        
+        /* 粒子效果 */
+        .particle {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        
+        /* 打字机效果 */
+        .typing-container {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease-out;
+        }
+        
+        .typing-container.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 浮动星星装饰 */
+        .floating-star {
+            position: absolute;
+            animation: float 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        
+        /* 加载动画 */
+        body:not(.loaded) {
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+        
+        body.loaded {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- 背景层 -->
+    <div class="fixed inset-0 overflow-hidden">
+        <!-- 星空背景 -->
+        <div id="star-container" class="absolute inset-0 z-0"></div>
+        
+        <!-- 星轨 -->
+        <div id="orbit-container" class="absolute inset-0 z-0"></div>
+        
+        <!-- 星云效果 -->
+        <div id="nebula-container" class="absolute inset-0 z-0"></div>
+        
+        <!-- 浮动星星装饰 -->
+        <div id="floating-stars" class="absolute inset-0 z-10"></div>
+    </div>
+    
+    <!-- 粒子效果容器 -->
+    <div id="particle-container" class="fixed inset-0 pointer-events-none z-50"></div>
+    
+    <!-- 倒计时界面 -->
+    <div id="countdown-screen" class="fixed inset-0 flex items-center justify-center z-40">
+        <!-- 倒计时专用星云背景 -->
+        <div class="absolute inset-0 bg-gradient-to-br from-primary/20 to-dark/90 z-0"></div>
+        
+        <!-- 装饰性浮动星星 -->
+        <div class="absolute w-full h-full z-10">
+            <!-- 星星装饰元素会通过JS动态创建 -->
+        </div>
+        
+        <div class="relative z-20 text-center px-4">
+            <div class="mb-6 text-dreamy text-lg sm:text-xl opacity-90">
+                致亲爱的 顾宝~
+            </div>
+            
+            <!-- 倒计时数字和装饰环 -->
+            <div class="relative inline-block">
+                <!-- 装饰环 -->
+                <div class="absolute inset-0 border border-primary/30 rounded-full animate-pulse" style="width: 220px; height: 220px; transform: translate(-50%, -50%); animation-duration: 2s;"></div>
+                <div class="absolute inset-0 border border-secondary/20 rounded-full animate-pulse" style="width: 280px; height: 280px; transform: translate(-50%, -50%); animation-duration: 3s; animation-delay: 0.5s;"></div>
+                <div class="absolute inset-0 border border-accent/10 rounded-full animate-pulse" style="width: 340px; height: 340px; transform: translate(-50%, -50%); animation-duration: 4s; animation-delay: 1s;"></div>
+                
+                <!-- 倒计时数字 -->
+                <div class="w-48 h-48 md:w-56 md:h-56 rounded-full bg-primary/10 backdrop-blur-xl flex items-center justify-center shadow-lg">
+                    <span class="countdown-number text-9xl md:text-[120px] font-bold text-white text-shadow-glow">5</span>
+                </div>
+                
+                <!-- 装饰性星星 -->
+                <div class="absolute -top-4 -left-4 text-accent animate-float">
+                    <svg class="w-10 h-10" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                </div>
+                <div class="absolute -bottom-4 -right-4 text-primary animate-float" style="animation-delay: 0.5s;">
+                    <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                </div>
+                <div class="absolute -top-6 -right-6 text-secondary animate-float" style="animation-delay: 1s;">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                </div>
+                <div class="absolute -bottom-6 -left-6 text-dreamy animate-float" style="animation-delay: 1.5s;">
+                    <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                </div>
+            </div>
+            
+            <div class="mt-8 text-white/80 text-lg sm:text-xl">
+                18岁的美好即将开启...
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主内容区域 -->
+    <div id="main-content" class="hidden relative z-20 min-h-screen">
+        <!-- 第一部分：祝福卡片 -->
+        <section class="min-h-screen flex flex-col items-center justify-center px-4 relative">
+            <div class="max-w-3xl mx-auto text-center">
+                <div class="typing-container mb-12">
+                    <h1 class="text-4xl md:text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-accent to-secondary text-shadow">
+                        恭喜顾宝小朋友
+                    </h1>
+                    <p class="text-xl md:text-2xl text-white/90">
+                        正式解锁「成年玩家」身份！🎮➕🧠
+                    </p>
+                </div>
+                
+                <div class="typing-container mb-12">
+                    <p class="text-2xl md:text-3xl font-medium text-dreamy text-shadow-glow">
+                        ——你的双满成就，今日光荣刷新！
+                    </p>
+                </div>
+                
+                <div class="typing-container mb-16">
+                    <p class="text-xl md:text-2xl text-white/90 mb-8">
+                        愿你的18岁：
+                    </p>
+                    
+                    <!-- 卡片1 -->
+                    <div class="mb-6 relative animate-float">
+                        <div class="bg-gradient-to-r from-primary/40 to-secondary/30 backdrop-blur-xl rounded-xl p-6 shadow-lg border border-white/10 transform hover:scale-105 transition-transform duration-300">
+                            <h2 class="text-2xl md:text-3xl font-bold text-white mb-2 text-shadow">
+                                BEAR THE CROWN 👑
+                            </h2>
+                            <p class="text-lg md:text-xl text-white/90">
+                                （继续做骄傲又闪亮的大人）
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- 卡片2 -->
+                    <div class="relative animate-float" style="animation-delay: 0.5s;">
+                        <div class="bg-gradient-to-r from-secondary/40 to-dreamy/30 backdrop-blur-xl rounded-xl p-6 shadow-lg border border-white/10 transform hover:scale-105 transition-transform duration-300">
+                            <h2 class="text-2xl md:text-3xl font-bold text-white mb-2 text-shadow">
+                                WEAR YOUR OWN CROWN 🌟
+                            </h2>
+                            <p class="text-lg md:text-xl text-white/90">
+                                （把人生戴成独一无二的皇冠）
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 向下滚动按钮 -->
+            <button id="scroll-down-button" class="absolute bottom-12 text-white/70 hover:text-white transition-colors duration-300 animate-bounce">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                </svg>
+            </button>
+        </section>
+        
+        <!-- 第二部分：祝福内容 -->
+        <section class="min-h-screen flex flex-col items-center justify-center px-4 relative py-20">
+            <div class="max-w-3xl mx-auto text-center">
+                <div class="typing-container mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-dreamy to-secondary text-shadow">
+                        从今天起
+                    </h2>
+                    <p class="text-xl md:text-2xl text-white/90">
+                        你可以理直气壮地说"我永远18岁"啦！
+                    </p>
+                </div>
+                
+                <div class="typing-container mb-16">
+                    <p class="text-xl md:text-2xl text-white/90 mb-6">
+                        毕竟——
+                    </p>
+                    <p class="text-xl md:text-2xl text-white/90 mb-6">
+                        年龄只是数字，
+                    </p>
+                    <p class="text-xl md:text-2xl text-white/90 mb-6">
+                        而你可以把18岁
+                    </p>
+                    <p class="text-2xl md:text-3xl font-medium text-dreamy text-shadow-glow">
+                        过成永恒的限定主题✨
+                    </p>
+                </div>
+                
+                <div class="typing-container">
+                    <p class="text-2xl md:text-3xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-accent to-primary text-shadow">
+                        生日快乐！
+                    </p>
+                    <p class="text-xl md:text-2xl text-white/90">
+                        愿你的世界永远明亮，闪着耶❤的光。
+                    </p>
+                </div>
+            </div>
+            
+            <!-- 装饰性元素 -->
+            <div class="absolute top-1/4 left-1/4 opacity-30 animate-float hidden md:block">
+                <svg class="w-32 h-32 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+            </div>
+            <div class="absolute bottom-1/4 right-1/4 opacity-30 animate-float hidden md:block" style="animation-delay: 1s;">
+                <svg class="w-32 h-32 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+            </div>
+        </section>
+    </div>
+    
+    <script>
+        // 创建星空背景 - 增强版
+        function createStars() {
+            const container = document.getElementById('star-container');
+            const starCount = window.innerWidth < 768 ? 150 : 300;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                // 随机位置
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                
+                // 随机大小，增加一些较大的星星
+                const size = Math.random() * 3;
+                
+                // 随机动画延迟
+                const delay = Math.random() * 5;
+                
+                // 随机不透明度
+                const opacity = 0.3 + Math.random() * 0.7;
+                
+                star.style.left = `${x}%`;
+                star.style.top = `${y}%`;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.opacity = opacity;
+                star.style.animationDelay = `${delay}s`;
+                
+                // 为较大的星星添加额外的发光效果
+                if (size > 2) {
+                    star.classList.add('star-big');
+                }
+                
+                container.appendChild(star);
+            }
+        }
+
+        // 创建星轨 - 增强版，添加跳动效果
+        function createOrbits() {
+            const container = document.getElementById('orbit-container');
+            const orbitCount = 4; // 增加轨道数量使画面更丰富
+            
+            for (let i = 0; i < orbitCount; i++) {
+                const orbit = document.createElement('div');
+                orbit.classList.add('star-orbit', 'animate-rotate-slow');
+                
+                // 轨道大小和位置
+                const size = 150 + (i * 120);
+                const delay = i * 2;
+                const rotationDuration = 25 + i * 5; // 不同轨道不同速度
+                
+                orbit.style.width = `${size}px`;
+                orbit.style.height = `${size}px`;
+                orbit.style.top = `50%`;
+                orbit.style.left = `50%`;
+                orbit.style.transform = `translate(-50%, -50%) rotate(0deg)`;
+                orbit.style.animationDelay = `${delay}s`;
+                orbit.style.animationDuration = `${rotationDuration}s`;
+                
+                // 轨道上的星星
+                const starCount = 5 + i * 2;
+                for (let j = 0; j < starCount; j++) {
+                    const angle = (j / starCount) * Math.PI * 2;
+                    const star = document.createElement('div');
+                    star.classList.add('star', 'animate-star-twinkle');
+                    
+                    const starX = Math.cos(angle) * (size / 2);
+                    const starY = Math.sin(angle) * (size / 2);
+                    
+                    // 星星大小根据轨道半径变化
+                    const starSize = 1 + (i * 0.5);
+                    
+                    star.style.left = `${starX}px`;
+                    star.style.top = `${starY}px`;
+                    star.style.width = `${starSize}px`;
+                    star.style.height = `${starSize}px`;
+                    star.style.animationDelay = `${j * 0.7}s`;
+                    
+                    orbit.appendChild(star);
+                }
+                
+                container.appendChild(orbit);
+            }
+        }
+
+        // 创建星云 - 增强版，更多样化的星云效果
+        function createNebulae() {
+            const container = document.getElementById('nebula-container');
+            const nebulaCount = 4; // 增加星云数量
+            
+            // 使用更分布均匀的固定位置
+            const positions = [
+                { x: 20, y: 30, type: 'primary' },
+                { x: 75, y: 25, type: 'secondary' },
+                { x: 80, y: 70, type: 'primary' },
+                { x: 25, y: 75, type: 'secondary' }
+            ];
+            
+            for (let i = 0; i < nebulaCount; i++) {
+                const nebula = document.createElement('div');
+                nebula.classList.add('nebula');
+                
+                // 添加不同类型的星云
+                if (positions[i].type === 'secondary') {
+                    nebula.classList.add('nebula-secondary');
+                }
+                
+                // 固定大小和位置
+                const size = 400 + (i * 150);
+                const pos = positions[i];
+                const delay = i * 2.5;
+                const duration = 20 + i * 5; // 不同星云不同流动速度
+                
+                nebula.style.width = `${size}px`;
+                nebula.style.height = `${size}px`;
+                nebula.style.left = `${pos.x}%`;
+                nebula.style.top = `${pos.y}%`;
+                nebula.style.transform = 'translate(-50%, -50%)';
+                nebula.style.animationDelay = `${delay}s`;
+                nebula.style.animationDuration = `${duration}s`;
+                
+                // 随机不透明度变化
+                nebula.style.opacity = 0.6 + (Math.random() * 0.3);
+                
+                container.appendChild(nebula);
+            }
+        }
+
+        // 创建浮动星星装饰
+        function createFloatingStars() {
+            const container = document.getElementById('floating-stars');
+            const starCount = 12; // 创建多个装饰性星星
+            
+            const colors = ['text-primary', 'text-secondary', 'text-pink-400', 'text-dreamy'];
+            const sizes = [16, 20, 24, 28];
+            
+            for (let i = 0; i < starCount; i++) {
+                const starContainer = document.createElement('div');
+                starContainer.classList.add('floating-star');
+                
+                // 随机位置
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                
+                // 随机大小和颜色
+                const size = sizes[Math.floor(Math.random() * sizes.length)];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                
+                // 随机动画延迟
+                const delay = Math.random() * 4;
+                
+                starContainer.style.left = `${x}%`;
+                starContainer.style.top = `${y}%`;
+                starContainer.style.animationDelay = `${delay}s`;
+                starContainer.style.opacity = 0.5 + Math.random() * 0.5; // 随机透明度
+                
+                // 创建SVG星星
+                starContainer.innerHTML = `
+                    <svg class="w-${size} h-${size} ${color}" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                `;
+                
+                container.appendChild(starContainer);
+            }
+        }
+
+        // 创建粒子爆炸效果
+        function createParticleBurst(x, y, color = 'rgba(240, 171, 252, 0.8)') {
+            const container = document.getElementById('particle-container');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // 设置粒子样式
+                const size = 2 + Math.random() * 4;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 1 + Math.random() * 3;
+                const distance = 10 + Math.random() * 40;
+                
+                // 随机透明度和颜色变化
+                const opacity = 0.5 + Math.random() * 0.5;
+                const hue = color === 'rgba(240, 171, 252, 0.8)' ? 
+                    '280deg' : (Math.random() > 0.5 ? '280deg' : '320deg');
+                const lightness = 70 + Math.floor(Math.random() * 20) + '%';
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+                particle.style.opacity = opacity;
+                particle.style.background = `hsla(${hue}, 90%, ${lightness}, ${opacity})`;
+                particle.style.boxShadow = `0 0 ${size * 2}px hsla(${hue}, 90%, ${lightness}, ${opacity})`;
+                
+                // 添加到容器
+                container.appendChild(particle);
+                
+                // 动画效果
+                const moveX = Math.cos(angle) * distance;
+                const moveY = Math.sin(angle) * distance;
+                
+                // 使用CSS动画让粒子飞散并消失
+                particle.animate([
+                    { transform: 'translate(0, 0)', opacity: opacity },
+                    { transform: `translate(${moveX}px, ${moveY}px)`, opacity: 0 }
+                ], {
+                    duration: 1000 + Math.random() * 1000,
+                    easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                });
+                
+                // 动画结束后移除粒子
+                setTimeout(() => {
+                    if (particle.parentNode === container) {
+                        container.removeChild(particle);
+                    }
+                }, 2000);
+            }
+        }
+
+        // 增强的倒计时动画，与星轨同步跳动
+        function startCountdown() {
+            const countdownEl = document.querySelector('.countdown-number');
+            const orbits = document.querySelectorAll('.star-orbit');
+            let count = 5;
+            
+            // 获取倒计时元素位置用于粒子效果
+            const rect = countdownEl.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            const interval = setInterval(() => {
+                count--;
+                
+                // 数字跳动动画 - 更生动的动画效果
+                countdownEl.style.animation = 'countdownBounce 1s ease-in-out';
+                
+                // 同时让星轨产生脉动效果
+                orbits.forEach((orbit, index) => {
+                    orbit.style.animation = `rotate ${25 + index * 5}s linear infinite, orbitPulse 0.5s ease-in-out`;
+                    
+                    // 重置星轨动画
+                    setTimeout(() => {
+                        orbit.style.animation = `rotate ${25 + index * 5}s linear infinite`;
+                    }, 500);
+                });
+                
+                // 创建粒子爆炸效果
+                createParticleBurst(centerX, centerY);
+                
+                setTimeout(() => {
+                    // 重置数字动画
+                    countdownEl.style.animation = 'none';
+                    
+                    // 更新数字
+                    countdownEl.textContent = count;
+                    
+                    // 数字颜色随倒计时变化
+                    if (count <= 3) {
+                        countdownEl.style.color = count === 3 ? '#fef3c7' : 
+                                               count === 2 ? '#f0abfc' : '#c4b5fd';
+                    }
+                }, 500);
+                
+                if (count === 0) {
+                    clearInterval(interval);
+                    
+                    // 最后爆炸效果 - 更梦幻的动画
+                    setTimeout(() => {
+                        // 连续创建多次粒子爆炸
+                        for (let i = 0; i < 5; i++) {
+                            setTimeout(() => {
+                                createParticleBurst(
+                                    centerX + (Math.random() - 0.5) * 100,
+                                    centerY + (Math.random() - 0.5) * 100,
+                                    i % 2 === 0 ? 'rgba(240, 171, 252, 0.8)' : 'rgba(167, 139, 250, 0.8)'
+                                );
+                            }, i * 150);
+                        }
+                        
+                        // 数字消失动画
+                        countdownEl.style.animation = 'starBurst 1.2s ease-out forwards';
+                        
+                        // 隐藏倒计时界面并显示主内容
+                        setTimeout(() => {
+                            // 添加淡入淡出过渡
+                            document.getElementById('countdown-screen').style.opacity = '0';
+                            document.getElementById('countdown-screen').style.transition = 'opacity 0.8s ease';
+                            
+                            setTimeout(() => {
+                                document.getElementById('countdown-screen').classList.add('hidden');
+                                document.getElementById('main-content').style.opacity = '0';
+                                document.getElementById('main-content').classList.remove('hidden');
+                                
+                                // 主内容淡入
+                                setTimeout(() => {
+                                    document.getElementById('main-content').style.opacity = '1';
+                                    document.getElementById('main-content').style.transition = 'opacity 1.5s ease';
+                                    
+                                    // 开始文字动画
+                                    animateText();
+                                }, 100);
+                            }, 800);
+                        }, 600);
+                    }, 500);
+                }
+            }, 1200); // 稍微延长倒计时间隔
+        }
+
+        // 文字逐行出现动画 - 更优雅的淡入上升效果
+        function animateText() {
+            const containers = document.querySelectorAll('.typing-container');
+            
+            containers.forEach((container, index) => {
+                setTimeout(() => {
+                    container.classList.add('show');
+                    
+                    // 为卡片内容添加额外的浮动动画
+                    if (container.querySelector('.animate-float')) {
+                        const floatElements = container.querySelectorAll('.animate-float');
+                        floatElements.forEach(el => {
+                            el.style.animation = 'float 8s ease-in-out infinite';
+                        });
+                    }
+                }, 500 * index); // 更舒适的阅读节奏
+            });
+        }
+
+        // 页面加载完成后初始化
+        window.addEventListener('load', () => {
+            // 创建背景元素
+            createStars();
+            createOrbits();
+            createNebulae();
+            createFloatingStars();
+            
+            // 添加页面加载动画
+            setTimeout(() => {
+                document.body.classList.add('loaded');
+            }, 300);
+            
+            // 延迟开始倒计时，让背景有时间渲染
+            setTimeout(startCountdown, 1500);
+            
+            // 添加滚动按钮点击事件
+            document.getElementById('scroll-down-button').addEventListener('click', () => {
+                // 滚动到第二部分
+                const sections = document.querySelectorAll('section');
+                if (sections.length > 1) {
+                    sections[1].scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // 响应式调整
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                // 清空并重新创建星空、星轨、星云和浮动星星
+                document.getElementById('star-container').innerHTML = '';
+                document.getElementById('orbit-container').innerHTML = '';
+                document.getElementById('nebula-container').innerHTML = '';
+                document.getElementById('floating-stars').innerHTML = '';
+                
+                createStars();
+                createOrbits();
+                createNebulae();
+                createFloatingStars();
+            }, 300); // 防抖，避免频繁重绘
+        });
+    </script>
+</body>
+</html>
